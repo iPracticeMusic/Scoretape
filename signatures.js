@@ -50,8 +50,11 @@ window.ScoreTapeSignatures=(function createSignatures(){
   const sharpSteps=['F','C','G','D','A','E','B'],flatSteps=['B','E','A','D','G','C','F'];
   function marks(key,clef='G'){
     const f=key?.fifths||0, bass=clef==='F';
-    const sharp=bass?[10,25,5,20,0,15,30]:[0,15,-5,10,25,5,20];
-    const flat=bass?[30,15,35,20,40,25,10]:[20,5,25,10,30,15,35];
+    const diatonic=(step,octave)=>octave*7+'CDEFGAB'.indexOf(step);
+    const staffBottom=bass?diatonic('G',2):diatonic('E',4);
+    const positions=(steps,octaves)=>steps.map((step,i)=>40-5*(diatonic(step,octaves[i])-staffBottom));
+    const sharp=positions(sharpSteps,bass?[3,3,3,3,3,3,2]:[5,5,5,5,4,5,4]);
+    const flat=positions(flatSteps,bass?[2,3,2,3,2,3,3]:[4,5,4,5,4,5,4]);
     if(Array.isArray(key?.custom))return key.custom.map(n=>{
       const names='CDEFGAB', di=names.indexOf(n.step), base=bass?18:30;
       const alter=n.alter, kind=({[-2]:'double-flat',[-1]:'flat',0:'natural',1:'sharp',2:'double-sharp'})[alter]||'other';
@@ -60,13 +63,13 @@ window.ScoreTapeSignatures=(function createSignatures(){
       return {step:n.step,kind,y,label:n.acc||String(alter),alter};
     });
     if(!Number.isInteger(f)||Math.abs(f)>7)return [{kind:'other',y:20,label:'Key '+f,step:'?'}];
-    return Array.from({length:Math.abs(f)},(_,i)=>({step:(f>0?sharpSteps:flatSteps)[i],kind:f>0?'sharp':'flat',y:(f>0?sharp:flat)[i],alter:f>0?1:-1}));
+    return Array.from({length:Math.abs(f)},(_,i)=>({step:(f>0?sharpSteps:flatSteps)[i],kind:f>0?'sharp':'flat',y:(f>0?sharp:flat)[i],octave:(f>0?(bass?[3,3,3,3,3,3,2]:[5,5,5,5,4,5,4]):(bass?[2,3,2,3,2,3,3]:[4,5,4,5,4,5,4]))[i],alter:f>0?1:-1}));
   }
   function changeMarks(oldKey,newKey,clef){
     const old=marks(oldKey,clef), next=marks(newKey,clef);
     return old.filter(x=>x.kind!=='other'&&x.alter!==0&&!next.some(y=>y.step===x.step&&y.alter===x.alter)).map(x=>({...x,kind:'natural',alter:0})).concat(next);
   }
-  function keyWidth(ms){return ms.reduce((n,m)=>n+(m.kind==='other'?Math.max(34,String(m.label).length*8):m.kind.startsWith('double')?32:23),0);}
+  function keyWidth(ms){return ms.reduce((n,m)=>n+(m.kind==='other'?Math.max(34,String(m.label).length*8):m.kind.startsWith('double')?32:m.kind==='flat'?16:20),0);}
   function timeCells(t){
     if(t?.symbol==='common')return [{top:'C',bottom:'',width:26,symbol:true}];
     if(t?.symbol==='cut')return [{top:'¢',bottom:'',width:26,symbol:true,cut:true}];
