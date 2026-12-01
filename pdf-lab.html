@@ -29,7 +29,11 @@
 #app.focus .tools #minus,#app.focus .tools #plus,#app.focus .tools #zoom,#app.focus .tools #follow{display:none}
 #app.focus .tools select{min-height:36px}
 @media(prefers-reduced-motion:reduce){.pdf-card{transition:none}}
-</style></head><body><section id="loader" style="max-width:540px;margin:8vh auto;padding:24px"><div class="brand">Score<em>Tape</em> · PDF Lab</div><h1>Open your sheet music</h1><p>Choose a PDF-enabled ScoreTape from your Files or Downloads. This experimental player does not upload your music or modify your existing library.</p><label for="load" style="display:block;margin:24px 0">Select a .scoretape file<br><input id="load" type="file" accept=".scoretape,.zip,application/zip,application/octet-stream" style="max-width:100%;margin-top:12px"></label><p id="loadStatus" role="status"></p><a href="./index.html" style="color:#eac175">Return to regular ScoreTape</a></section><div id="app" hidden><div class="pdf-deck"><div id="deckCard" class="pdf-card"><section class="pdf-face pdf-front" id="frontFace"><header><div><div class="brand">Score<em>Tape</em> <span style="font:11px system-ui;color:#c8b38a">PDF LAB · 0.3.3</span></div><div class="piece" id="title"></div></div><div><button id="settings" aria-label="Flip to settings">⚙ Settings</button> <button id="focus" aria-pressed="false">⛶ Focus</button></div></header><div class="tools"><div class="practice-sentence"><label for="part">Practice</label><select id="part" aria-label="Practice part"></select><label for="view">using</label><select id="view" aria-label="Sheet music view"><option value="page">Full Page</option><option value="system">Current Line (All Parts)</option><option value="voice" selected>Part Focus</option></select></div><div class="view-tools"><button id="minus" aria-label="Zoom out">−</button><span id="zoom" class="zoom">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="follow" aria-pressed="true">Auto-Scroll ✓</button></div></div><div id="viewport" tabindex="0" aria-label="Original sheet music"><svg id="sheet" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Original PDF sheet music with note highlights"></svg></div><div class="bar"><div class="stats"><span id="clock">0:00</span><span id="measure">Measure 1</span><span id="activePart"></span></div><input type="range" class="seek" id="seek" min="0" step="0.01" value="0" aria-label="Playback position"><div class="transport"><button id="prev" aria-label="Previous measure">⏮</button><button class="primary" id="play">▶ Play</button><button id="stop">■</button><button id="next" aria-label="Next measure">⏭</button></div><div class="hint" id="hint">Tap a note to start there. The original printed score is not redrawn.</div></div></section><section class="pdf-face pdf-back" id="backFace" inert aria-hidden="true"><header><div><div class="brand">Score<em>Tape</em></div><div class="piece">Rear control panel</div></div><button id="done" class="primary">↶ Back to player</button></header><div class="back-content"><h1>Playback settings</h1><p>Change the mix while the music plays. Full Page shows the entire printed page. Current Line (All Parts) shows the current group of staves. Both highlight all parts. Part Focus shows and highlights only your selected part.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong id="mixTitle">Part mixer</strong><button id="resetMix">Solo selected part</button></div><div id="mix"></div><p>Part Focus starts with the selected part at 100% and all others muted. Full Page and Current Line (All Parts) start with every part audible and remember your full-score mix when you switch views. Adjust any slider as desired.</p><button id="doneBottom" class="primary" style="width:100%;margin-top:8px">Done — return to player</button></div></section></div></div></div><script>
+.view-tools{flex-wrap:wrap;max-width:100%}
+.metro-toggle{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;color:#f8e8c9;padding:4px 6px;min-height:35px}
+.metro-toggle input{accent-color:#d6ac58;width:17px;height:17px;margin:0}
+@media(max-width:400px){.metro-toggle{font-size:12px;padding:4px 2px}}
+</style></head><body><section id="loader" style="max-width:540px;margin:8vh auto;padding:24px"><div class="brand">Score<em>Tape</em> · PDF Lab</div><h1>Open your sheet music</h1><p>Choose a PDF-enabled ScoreTape from your Files or Downloads. This experimental player does not upload your music or modify your existing library.</p><label for="load" style="display:block;margin:24px 0">Select a .scoretape file<br><input id="load" type="file" accept=".scoretape,.zip,application/zip,application/octet-stream" style="max-width:100%;margin-top:12px"></label><p id="loadStatus" role="status"></p><a href="./index.html" style="color:#eac175">Return to regular ScoreTape</a></section><div id="app" hidden><div class="pdf-deck"><div id="deckCard" class="pdf-card"><section class="pdf-face pdf-front" id="frontFace"><header><div><div class="brand">Score<em>Tape</em> <span style="font:11px system-ui;color:#c8b38a">PDF LAB · 0.3.4</span></div><div class="piece" id="title"></div></div><div><button id="settings" aria-label="Flip to settings">⚙ Settings</button> <button id="focus" aria-pressed="false">⛶ Focus</button></div></header><div class="tools"><div class="practice-sentence"><label for="part">Practice</label><select id="part" aria-label="Practice part"></select><label for="view">using</label><select id="view" aria-label="Sheet music view"><option value="page">Full Page</option><option value="system">Current Line (All Parts)</option><option value="voice" selected>Part Focus</option></select></div><div class="view-tools"><button id="minus" aria-label="Zoom out">−</button><span id="zoom" class="zoom">100%</span><button id="plus" aria-label="Zoom in">+</button><button id="follow" aria-pressed="true">Auto-Scroll ✓</button><label class="metro-toggle"><input type="checkbox" id="metronome"> Metronome</label></div></div><div id="viewport" tabindex="0" aria-label="Original sheet music"><svg id="sheet" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Original PDF sheet music with note highlights"></svg></div><div class="bar"><div class="stats"><span id="clock">0:00</span><span id="measure">Measure 1</span><span id="activePart"></span></div><input type="range" class="seek" id="seek" min="0" step="0.01" value="0" aria-label="Playback position"><div class="transport"><button id="prev" aria-label="Previous measure">⏮</button><button class="primary" id="play">▶ Play</button><button id="stop">■</button><button id="next" aria-label="Next measure">⏭</button></div><div class="hint" id="hint">Tap a note to start there. The original printed score is not redrawn.</div></div></section><section class="pdf-face pdf-back" id="backFace" inert aria-hidden="true"><header><div><div class="brand">Score<em>Tape</em></div><div class="piece">Rear control panel</div></div><button id="done" class="primary">↶ Back to player</button></header><div class="back-content"><h1>Playback settings</h1><p>Change the mix while the music plays. Full Page shows the entire printed page. Current Line (All Parts) shows the current group of staves. Both highlight all parts. Part Focus shows and highlights only your selected part.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong id="mixTitle">Part mixer</strong><button id="resetMix">Solo selected part</button></div><div id="mix"></div><p>Part Focus starts with the selected part at 100% and all others muted. Full Page and Current Line (All Parts) start with every part audible and remember your full-score mix when you switch views. Adjust any slider as desired.</p><button id="doneBottom" class="primary" style="width:100%;margin-top:8px">Done — return to player</button></div></section></div></div></div><script>
 'use strict';const MAX=60*1024*1024;
 async function unzip(blob){if(blob.size>MAX)throw Error('Cassette is larger than 60 MB.');let b=await blob.arrayBuffer(),d=new DataView(b),u=new Uint8Array(b),decoder=new TextDecoder();let end=-1;for(let i=b.byteLength-22;i>=Math.max(0,b.byteLength-65557);i--)if(d.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('Not a valid ScoreTape ZIP package.');let count=d.getUint16(end+10,true),p=d.getUint32(end+16,true),entries=new Map(),total=0;if(count>100)throw Error('Too many entries.');for(let i=0;i<count;i++){if(d.getUint32(p,true)!==0x02014b50)throw Error('Invalid ZIP directory.');let method=d.getUint16(p+10,true),flags=d.getUint16(p+8,true),size=d.getUint32(p+20,true),rawSize=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true),name=decoder.decode(u.slice(p+46,p+46+nl));p+=46+nl+xl+cl;total+=rawSize;if(total>MAX||flags&1)throw Error('Unsupported ZIP size or encryption.');if(d.getUint32(off,true)!==0x04034b50)throw Error('Invalid ZIP entry.');let start=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true);if(start+size>b.byteLength)throw Error('Truncated ZIP.');let bytes=u.slice(start,start+size);if(method===8){if(!window.DecompressionStream)throw Error('This device cannot open compressed cassettes. Use the Mobile cassette.');bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else if(method!==0)throw Error('Unsupported ZIP compression.');if(bytes.length!==rawSize)throw Error('ZIP entry size mismatch.');entries.set(name,bytes)}return entries}
 
@@ -56,8 +60,67 @@ $('zoom').textContent=Math.round(zoom*100)+'%';$('seek').value=pos;const m=D.mea
 }
 function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function getpos(){return playing?Math.min(T,Math.max(0,startPos+(ctx.currentTime-startClock))):pos}
-function disconnect(){for(const s of sources){try{s.stop();s.disconnect()}catch{}}sources=[];for(const g of gains){try{g.disconnect()}catch{}}gains=[]}
-function start(){disconnect();startPos=pos;startClock=ctx.currentTime+.04;for(let i=0;i<buffers.length;i++){const b=buffers[i];if(pos>=b.duration)continue;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=trackGain(i);s.connect(g);g.connect(ctx.destination);s.start(startClock,pos);sources.push(s);gains[i]=g}}
+function disconnect(){stopMetronome();for(const s of sources){try{s.stop();s.disconnect()}catch{}}sources=[];for(const g of gains){try{g.disconnect()}catch{}}gains=[]}
+function start(){disconnect();startPos=pos;startClock=ctx.currentTime+.04;for(let i=0;i<buffers.length;i++){const b=buffers[i];if(pos>=b.duration)continue;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;g.gain.value=trackGain(i);s.connect(g);g.connect(ctx.destination);s.start(startClock,pos);sources.push(s);gains[i]=g}startMetronome();}
+// The metronome shares the audio transport's sample clock, not the animation clock.
+function buildBeatGrid(data){
+ const bpm=Number(data.tempo);
+ if(!Number.isFinite(bpm)||bpm<=0)return [];
+ const quarter=60/bpm, beats=[];
+ for(let i=0;i<data.measures.length;i++){
+  const m=data.measures[i], match=String(m.meter||'4/4').match(/^(\d+)\/(\d+)$/);
+  const numerator=match?Number(match[1]):4,denominator=match?Number(match[2]):4;
+  if(!numerator||!denominator||!Number.isFinite(m.s)||!Number.isFinite(m.d)||m.d<=0)continue;
+  const compound=denominator===8&&numerator>=6&&numerator%3===0;
+  const interval=quarter*4/denominator*(compound?3:1);
+  const expected=quarter*4/denominator*numerator;
+  const pickup=i===0&&m.d<expected-.001;
+  // For an anacrusis, align the beat grid backwards from the next barline.
+  let offset=pickup?((m.d%interval)+interval)%interval:0;
+  if(offset<.0001||interval-offset<.0001)offset=0;
+  for(let j=0,t=offset;t<m.d-.0001&&m.s+t<data.duration-.0001&&j<10000;j++,t=offset+j*interval){
+   beats.push({s:m.s+t,accent:!pickup&&j===0});
+  }
+ }
+ return beats;
+}
+const beatGrid=buildBeatGrid(D);
+let metroEnabled=false,metroTimer=null,metroIndex=0,metroSources=new Set(),metroBuffers=null;
+$('metronome').disabled=!beatGrid.length;
+if(!beatGrid.length)$('metronome').title='No usable tempo in this ScoreTape';
+function makeClick(accent){
+ const len=Math.ceil(ctx.sampleRate*.045),b=ctx.createBuffer(1,len,ctx.sampleRate),arr=b.getChannelData(0);
+ for(let i=0;i<len;i++){const t=i/ctx.sampleRate;arr[i]=(accent?.20:.12)*Math.sin(2*Math.PI*(accent?1550:1030)*t)*Math.min(1,t/.0015)*Math.exp(-t/ .010);}
+ return b;
+}
+function stopMetronome(){
+ if(metroTimer!==null){clearInterval(metroTimer);metroTimer=null;}
+ for(const source of metroSources){try{source.stop();source.disconnect()}catch{}}
+ metroSources.clear();
+}
+function scheduleMetronome(){
+ if(!playing||!metroEnabled||!ctx)return;
+ const now=ctx.currentTime;
+ while(metroIndex<beatGrid.length){
+  const beat=beatGrid[metroIndex],when=startClock+beat.s-startPos;
+  if(when>now+.20)break;
+  metroIndex++;
+  if(when<now-.001||beat.s<startPos-.0001)continue;
+  const source=ctx.createBufferSource();source.buffer=metroBuffers[beat.accent?1:0];source.connect(ctx.destination);
+  metroSources.add(source);source.onended=()=>{metroSources.delete(source);try{source.disconnect()}catch{}};
+  source.start(Math.max(now,when));
+ }
+}
+function startMetronome(){
+ stopMetronome();
+ if(!playing||!metroEnabled||!ctx||!beatGrid.length)return;
+ metroBuffers??=[makeClick(false),makeClick(true)];
+ const earliest=Math.max(startPos,startPos+ctx.currentTime-startClock);
+ metroIndex=beatGrid.findIndex(b=>b.s>=earliest-.0001);
+ if(metroIndex<0)metroIndex=beatGrid.length;
+ scheduleMetronome();metroTimer=setInterval(scheduleMetronome,40);
+}
+$('metronome').onchange=()=>{metroEnabled=$('metronome').checked;if(metroEnabled&&playing)startMetronome();else stopMetronome();};
 function trackGain(i){return volumes[i]/Math.max(1,volumes.reduce((a,b)=>a+b,0))}
 function applyMix(){gains.forEach((g,i)=>{if(g)g.gain.value=trackGain(i)});}
 function resetMix(){const solo=$('view').value==='voice';volumes.forEach((_,i)=>volumes[i]=solo?(i===selectedPart?1:0):1);if(!solo)fullMix=volumes.slice();applyMix();drawMix();}
