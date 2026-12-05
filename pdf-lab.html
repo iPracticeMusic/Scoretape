@@ -117,7 +117,7 @@ function openLibraryTape(){
 }
 function init(PACK){
 const $=id=>document.getElementById(id), D=PACK.data, V=PACK.map, T=D.duration, NS='http://www.w3.org/2000/svg';
-let rate=1,playBuffers=null,stretchCache=null,pendingPlay=false;let pos=0,playing=false,ctx=null,buffers=null,loading=null,gains=[],sources=[],startClock=0,startPos=0,raf=0,token=0,zoom=1,fitMode="width",auto=true,lastKey='',shownSystem=0,focus=false;
+let rate=1,playBuffers=null,stretchCache=null,pendingPlay=false;let pos=0,playing=false,ctx=null,buffers=null,loading=null,gains=[],sources=[],startClock=0,startPos=0,raf=0,token=0,zoom=innerWidth<600?1.35:1,fitMode="width",auto=true,lastKey='',shownSystem=0,focus=false;
 let selectedPart=D.parts.findIndex(p=>/soprano|melody/i.test(p.name));if(selectedPart<0)selectedPart=0;let flipped=false,previousView=PACK.partIndex===-1?'page':'voice';if(Number.isInteger(PACK.partIndex)&&PACK.partIndex>=0&&PACK.partIndex<D.parts.length)selectedPart=PACK.partIndex;
 const volumes=D.parts.map((_,i)=>previousView==='voice'?(i===selectedPart?1:0):1);let fullMix=D.parts.map(()=>1); const all=D.parts.flatMap((p,i)=>p.notes.filter(n=>V.notes[n.id]).map(n=>({...n,part:i,box:V.notes[n.id]})));
 const byPosition=new Map();for(const n of all){let b=n.box,k=[n.part,b.page,b.x,b.y].join(':');if(!byPosition.has(k))byPosition.set(k,[]);byPosition.get(k).push(n)}
@@ -190,7 +190,7 @@ let preferredTextSize='auto';try{const saved=localStorage.getItem(textSizeKey);i
 function applyTextSize(value,save=false){const size=textSizes.includes(value)?value:'auto';document.documentElement.dataset.textSize=size;$('textSize').value=size;if(save){try{localStorage.setItem(textSizeKey,size)}catch{}}}
 applyTextSize(preferredTextSize);$('textSize').onchange=()=>applyTextSize($('textSize').value,true);
 D.parts.forEach((p,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=p.name;$('part').append(opt)});$('part').value=String(selectedPart);$('view').value=previousView;if(PACK.notice)$('hint').textContent=PACK.notice;function eject(){pause();if(PACK.embedded&&typeof window.parent.ejectTape==='function'){window.parent.ejectTape();return;}window.location.replace(window.location.pathname);}
-$('eject').onclick=eject;$('ejectBack').hidden=false;$('ejectBack').onclick=eject;
+$('eject').onclick=eject;$('ejectBack').hidden=false;$('ejectBack').onclick=eject;if(!PACK.embedded)$('ejectBack').textContent='⏏ Eject ScoreTape';
 function active(t){return all.filter(n=>t>=n.s-.0001&&t<n.s+n.d-.0001)}
 function currentMeasure(){let i=D.measures.findIndex(m=>pos<m.s+m.d-.0001);return i<0?D.measures.length-1:i}
 function systemAt(){let mi=currentMeasure(), inMeasure=all.filter(n=>n.m===mi);return (inMeasure.find(n=>n.part===selectedPart)||inMeasure[0])?.box.system??shownSystem}
