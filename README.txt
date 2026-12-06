@@ -6,3 +6,5 @@ Retro edition: shared black/gold/ivory styling, score-derived cover cards, and r
 0.7.1: reads measure-start MusicXML key and time signatures per staff; supports conventional signatures through seven sharps/flats, ordinary numeric, additive and mixed-denominator meters, common/cut time and a free-time label. Key and meter changes between measures are displayed; playback uses the existing authored timeline/audio. Custom accidentals and uncommon clefs have limited engraving; complex mid-measure changes and advanced notation require a full engraving engine.
 
 0.7.2: conventional key accidentals use explicit written pitch/octave positions, more compact engraving, and no barline between opening clef, key and meter. Existing artwork metadata refreshes on opening the library.
+
+ScoreTape Drive local pilot: see drive/README.md for setup, sharing and tests.

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScoreTape Drive</title><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="drive.css">
+<script defer src="signatures.js"></script><script defer src="cover.js"></script>
+<script defer src="package-reader.js"></script><script defer src="drive.js"></script>
+</head><body>
+<div id="shell">
+<header><img src="icon-192.png" width="44" height="44" alt="">ScoreTape <span>Drive</span>
+<button hidden id="logout">Sign out</button></header>
+<main>
+<section id="login" class="card" hidden><small>DIRECTOR ACCESS</small><h1>Music library</h1>
+<form id="auth"><label>Director key<input id="key" type="password" autocomplete="current-password" required></label>
+<button class="gold">Sign in</button></form><a href="index.html">Open local player</a></section>
+<section id="gate" class="card" hidden><small>SHARED FOLDER</small><h1>Enter your PIN</h1>
+<form id="unlock"><input aria-label="Folder PIN" id="pin" type="password" inputmode="numeric" pattern="[0-9]{4,10}" required>
+<button class="gold">Open folder</button></form></section>
+<div role="status" id="notice"></div>
+<div id="layout" hidden>
+<aside id="sidebar"><small>YOUR FOLDERS</small><form id="create"><input id="name" aria-label="New folder" placeholder="New folder" maxlength="100" required><button aria-label="Create folder">＋</button></form><nav id="folders"></nav></aside>
+<section id="content">
+<small id="kicker">DIRECTOR LIBRARY</small>
+<h1 id="heading">Create your first folder</h1>
+<div id="manage" hidden>
+<div class="bar"><button class="gold" id="add">＋ Add music</button>
+<input type="file" hidden id="files" multiple accept=".scoretape">
+<button id="share">Share folder</button><button id="copy" hidden>Copy link</button>
+<button id="revoke" hidden>Revoke link</button></div>
+<input hidden id="link" aria-label="Shared link" readonly>
+<p id="access"></p></div>
+<div id="music" hidden><div class="bar"><input type="search" id="search" aria-label="Search music" placeholder="Search music">
+<button id="refresh">Refresh</button></div><div id="list"></div></div>
+</section></div></main></div>
+<dialog id="sharing"><form id="options"><h2>Share folder</h2>
+<p>Only visible songs will be shared. Creating a new link disables the previous one.</p>
+<label>Access<select id="mode"><option value="pin">Link with PIN</option><option value="link">Anyone with the link</option></select></label>
+<label id="passLabel">Set a PIN (4–10 digits)<input id="pass" type="password" inputmode="numeric" pattern="[0-9]{4,10}" required autocomplete="new-password"></label>
+<div class="bar"><button type="button" id="cancel">Cancel</button><button class="gold">Create link</button></div></form></dialog>
+<iframe hidden title="ScoreTape player" id="frame" allow="autoplay"></iframe>
+</body></html>
