@@ -154,7 +154,9 @@ header .piece,.lab-version{color:#e7e0d3}
 .readability,.back-content .mixrow{background:var(--drive-white);border-color:#cbc2b2}
 .back-content .mixrow.selected{border-color:#9a741f}
 #loader .loader-header{display:flex;padding:14px clamp(16px,5vw,40px);min-height:54px;align-items:center}
-.loader-content{margin:auto;text-align:center;width:min(100%,680px);padding:clamp(24px,8vh,50px) 18px 20px}
+#loader{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#loader .loader-header{flex:none}
+.loader-content{margin:auto;text-align:center;width:min(100%,680px);padding:24px 18px}
 .loader-content h1{font:700 clamp(1.67rem,4.4vw,2.1rem)/1.2 Georgia,serif;margin:0 0 12px;color:#24231e}
 .loader-content p{color:var(--drive-muted);margin:0 0 18px}
 .loader-content .loader-private{margin:18px 0 0;font-size:.83rem}
