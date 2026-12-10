@@ -1,0 +1,23 @@
+name: ScoreTape alignment
+on:
+  pull_request:
+    paths:
+      - pdf-lab.html
+      - tests/**
+      - .github/workflows/alignment.yml
+
+permissions:
+  contents: read
+
+jobs:
+  alignment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests -v
