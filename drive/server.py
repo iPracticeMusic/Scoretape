@@ -52,9 +52,11 @@ def inspect_tape(raw):
             if m.get('visual'):
                 v = m['visual']
                 chart = json.loads(z.read(v['map']))
-                if v['format'] != 'pdf-note-map-v1' or len(chart['pages']) != 1:
+                pages = chart['pages']
+                if v['format'] != 'pdf-note-map-v1' or not isinstance(pages, list) or not pages:
                     raise ValueError
-                z.getinfo(chart['pages'][0]['image'])
+                for page in pages:
+                    z.getinfo(page['image'])
             elif not any(n.lower().endswith(('.xml', '.musicxml')) for n in z.namelist()):
                 raise ValueError
             return str(m.get('title') or data.get('title') or 'Untitled')[:160], round(data['duration'])

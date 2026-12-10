@@ -1,25 +1,17 @@
 import io
-import json
 import os
 from pathlib import Path
 import secrets
-import zipfile
 
 from aiohttp.test_utils import AioHTTPTestCase
+from sample_tape import sample_tape
 from server import make_app
 
 
 def fixture():
     if os.getenv('TEST_TAPE'):
         return Path(os.environ['TEST_TAPE']).read_bytes()
-    output = io.BytesIO()
-    with zipfile.ZipFile(output, 'w') as z:
-        z.writestr('manifest.json', json.dumps(dict(format='scoretape', version=1,
-                   timeline='timeline.json', tracks=[dict(id='voice', audio='guide.mp3')])))
-        z.writestr('timeline.json', json.dumps(dict(duration=5, parts=[dict(id='voice')], measures=[{}])))
-        z.writestr('score.xml', '<score-partwise/>')
-        z.writestr('guide.mp3', 'placeholder')
-    return output.getvalue()
+    return sample_tape(pages=0)
 
 
 class Drive(AioHTTPTestCase):
@@ -66,6 +58,26 @@ class Drive(AioHTTPTestCase):
         await self.admin('1/share?mode=private')
         await listen('/1', 404)
         await listen(status=404)
+
+    async def test_shared_pdf_pages(self):
+        await self.admin('folders', 'Rehearsal')
+        token = (await self.admin('1/share?mode=link'))['token']
+        for pages in (1, 2):
+            with self.subTest(pages=pages):
+                tape = sample_tape(pages)
+                await self.admin('1/songs', tape)
+                await self.admin(f'song/{pages}/show')
+                res = await self.client.post(f'/api/listen/{pages}', headers={'X-Share': token})
+                self.assertEqual(res.status, 200)
+                self.assertEqual(await res.read(), tape)
+
+    async def test_missing_second_page_is_not_added_to_folder(self):
+        await self.admin('folders', 'Rehearsal')
+        res = await self.client.post('/api/director/1/songs', headers=self.auth,
+                                     data=io.BytesIO(sample_tape(missing_last_image=True)))
+        self.assertEqual(res.status, 400)
+        folders = await self.client.get('/api/director/folders', headers=self.auth)
+        self.assertEqual((await folders.json())[0]['songs'], [])
 
     async def test_guards(self):
         self.assertEqual((await self.client.get('/api/director/folders')).status, 401)

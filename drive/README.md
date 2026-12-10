@@ -36,7 +36,10 @@ python drive/server.py
 2. Choose **Show** for each piece the choir should see. New songs are hidden.
 3. Choose **Share folder**, set a PIN or choose link-only access, then **Create link**.
 4. Copy the link into a private browser window on the same computer. Enter the
-   PIN if prompted. Select **Play** and then **Eject** to return.
+   PIN if prompted. Select **Play**. Shared PDFs open in **Part Focus**. Choose
+   a voice under **Practice** to solo its audio track, or **Full Page** to hear
+   the ensemble. Use the page arrows on multi-page scores. **Eject** returns
+   to the folder.
 5. Hide a song or revoke the link. Refresh the guest window to check the result.
    Changes to the list keep the same link. Creating another link rotates it.
 
@@ -66,5 +69,8 @@ Run `python -m unittest discover -s drive`. Set `TEST_TAPE` to an optional real
 package to exercise the API with your own file. For the browser test, install
 Playwright with `python -m pip install playwright`, then run
 `python -m playwright install chromium` and
-`python drive/smoke.py "path/to/example.scoretape"`. Use a PDF-map package longer
-than two seconds. The test uses port 8173 and a temporary database.
+`python drive/smoke.py`. The browser test builds a two-page duet and a legacy
+tape, shares them through the pilot on port 8173, and uses a temporary database.
+The final checks open a single-page PDF tape through a second shared folder
+and the standalone player. To use your own PDF tape for these checks, pass its
+path as an argument. Use a tape longer than two seconds.
