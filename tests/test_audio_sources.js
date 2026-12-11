@@ -1,0 +1,25 @@
+// Run with node tests/test_audio_sources.js.
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.join(__dirname,'..'),pdf=fs.readFileSync(path.join(root,'pdf-lab.html'),'utf8'),index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const extract=s=>s.slice(s.indexOf('function readAudioSources('),s.indexOf('\n}',s.indexOf('function readAudioSources('))+2);
+assert.equal(extract(pdf),extract(index));
+const read=new Function(extract(pdf)+';return readAudioSources;')();
+const get=n=>{if(n==='missing')throw Error('Missing file');return Uint8Array.from([n==='p'?1:n==='a'?2:3])};
+const p={id:'P1',kind:'generated-piano',audio:'p',offsetSeconds:0},a={level:2,audio:'a',label:'Karolyn'},h={level:3,audio:'h'};
+const rows=read([{...p,alternates:[h,a]}],get)[0];
+assert.deepEqual(rows.map(r=>r.level),[1,2,3]);assert.deepEqual(rows.map(r=>new Uint8Array(r.audio)[0]),[1,2,3]);
+assert.equal(read([p],get)[0].length,1);assert.equal(read([{id:'legacy',audio:'a',kind:'ai-vocal-recording'}],get)[0][0].level,2);
+assert.equal(read([{id:'legacy',audio:'p'}],get)[0][0].level,0);
+assert.throws(()=>read([{...p,alternates:[a,a]}],get),/duplicate/);
+assert.throws(()=>read([{...p,alternates:[{...a,offsetSeconds:1}]}],get),/zero-offset/);
+assert.throws(()=>read([{...p,alternates:[{...a,audio:'missing'}]}],get),/Missing/);
+assert.throws(()=>read([{...p,alternates:{}}],get),/Invalid audio alternatives/);
+const switchCode=pdf.slice(pdf.indexOf('const audioOptions='),pdf.indexOf('const volumes=D.parts.map'));
+const controls={audioSourceStatus:{}};let stopped=0,resumed=0;
+const testSwitch=new Function('PACK','D','$','pause','play',`let playing=true,pendingPlay=false,buffers=[1],loading=1,stretchCache=1,playBuffers=[1];${switchCode};return {changeAudioSource,selectedAudio,chosenSources,cache:()=>[buffers,loading,stretchCache,playBuffers]};`)({audioSources:[rows]}, {parts:[{name:'Melody'}]},id=>controls[id],()=>stopped++,()=>resumed++);
+assert.equal(new Uint8Array(testSwitch.selectedAudio()[0])[0],3);
+testSwitch.changeAudioSource(0,0);assert.equal(new Uint8Array(testSwitch.selectedAudio()[0])[0],1);assert.deepEqual(testSwitch.cache(),[null,null,null,null]);assert.equal(stopped,1);assert.equal(resumed,1);
+testSwitch.changeAudioSource(0,1);assert.equal(new Uint8Array(testSwitch.selectedAudio()[0])[0],2);
+testSwitch.changeAudioSource(0,99);assert.equal(testSwitch.chosenSources[0],1);
+assert.match(pdf,/const decoded=await loading;if\(t!==token\)return;buffers=decoded/);
+console.log('Audio source regression checks passed.');
