@@ -15,6 +15,11 @@ from check_player_alignment import (
 )
 
 
+def yellow_pixels(image):
+    return sum(r > 205 and g > 165 and b < 125
+               for r, g, b in image.getdata())
+
+
 class AlignmentTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -107,8 +112,10 @@ class AlignmentTest(unittest.TestCase):
         clip = dict(x=round(x)-20, y=round(y)-16, width=41, height=33)
         marked = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB")
         paper = Image.open(io.BytesIO(page.screenshot(clip=clip, style="#marks {visibility:hidden}"))).convert("RGB")
-        r, g, b = marked.getpixel((20, 16))
-        self.assertTrue(r > 200 and g > 140 and b < 180, "Missing yellow at the printed center")
+        self.assertEqual(marked.getpixel((20, 16)), paper.getpixel((20, 16)),
+                         "The outline changed the printed notehead")
+        self.assertGreater(yellow_pixels(marked) - yellow_pixels(paper), 8,
+                           "No visible yellow outline surrounding the printed note")
         self.assertGreater(min(paper.getpixel((20, 16))), 225, "Expected the hole of the notehead")
         row = [min(paper.getpixel((i, 16))) < 80 for i in range(41)]
         left = next((i for i in range(19, -1, -1) if row[i]), None)
@@ -122,6 +129,28 @@ class AlignmentTest(unittest.TestCase):
         page.mouse.click(x, y)
         self.assertEqual(float(page.locator("#seek").input_value()), n["time"])
 
+
+    def test_filled_note_highlight_is_visible_at_fit_page_phone_width(self):
+        page = self.player()
+        page.set_viewport_size({"width": 390, "height": 740})
+        page.locator("#fitMode").click()
+        n = self.notes[0]
+        seek(page, n["time"])
+        point = check_display(page, n, {})
+        x, y = point["x"], point["y"]
+        mark = page.locator(f'.activeMark[data-note="{n["id"]}"]')
+        box = mark.bounding_box()
+        self.assertGreaterEqual(box["width"], 11.9)
+        self.assertGreaterEqual(box["height"], 9.9)
+        clip = dict(x=round(x)-13, y=round(y)-12, width=27, height=25)
+        marked = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB")
+        paper = Image.open(io.BytesIO(page.screenshot(clip=clip, style="#marks {visibility:hidden}"))).convert("RGB")
+        before = paper.getpixel((13, 12))
+        after = marked.getpixel((13, 12))
+        self.assertLess(max(before), 85, "Fixture must have dark ink at the note center")
+        self.assertEqual(after, before, "The highlight must not tint the filled notehead")
+        self.assertGreater(yellow_pixels(marked) - yellow_pixels(paper), 8,
+                           "No visible yellow outline around the filled notehead")
 
     def test_phone_landscape_auto_hides_and_restores_controls(self):
         page = self.browser.new_page(viewport={"width": 844, "height": 390},
