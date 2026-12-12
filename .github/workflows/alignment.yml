@@ -1,5 +1,11 @@
 name: ScoreTape alignment
 on:
+  push:
+    branches: [main]
+    paths:
+      - pdf-lab.html
+      - tests/**
+      - .github/workflows/alignment.yml
   pull_request:
     paths:
       - pdf-lab.html

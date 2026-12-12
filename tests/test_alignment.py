@@ -123,5 +123,41 @@ class AlignmentTest(unittest.TestCase):
         self.assertEqual(float(page.locator("#seek").input_value()), n["time"])
 
 
+    def test_phone_landscape_auto_hides_and_restores_controls(self):
+        page = self.browser.new_page(viewport={"width": 844, "height": 390},
+                                     has_touch=True, is_mobile=True)
+        self.addCleanup(page.close)
+        from check_player_alignment import PLAYER
+        url = "https://scoretape.test/pdf-lab.html"
+        page.route(url, lambda route: route.fulfill(path=PLAYER, content_type="text/html"))
+        page.goto(url)
+        page.locator("#load").set_input_files(self.path)
+        page.wait_for_function("document.querySelector('#app').classList.contains('controls-hidden')")
+        self.assertFalse(page.locator("#play").is_visible())
+        height = page.locator("#viewport").bounding_box()["height"]
+        self.assertGreaterEqual(height, 385)
+        # First tap on a note reveals controls without changing time or auditioning.
+        old = page.locator("#seek").input_value()
+        page.locator(".hit").first.dispatch_event("click")
+        page.wait_for_function("!document.querySelector('#app').classList.contains('controls-hidden')")
+        self.assertTrue(page.locator("#play").is_visible())
+        self.assertEqual(page.locator("#seek").input_value(), old)
+        self.assertAlmostEqual(page.locator("#viewport").bounding_box()["height"], height, delta=1)
+        # Settings are never auto-hidden; returning starts the inactivity timer again.
+        page.locator("#settings").click()
+        page.wait_for_timeout(3700)
+        self.assertTrue(page.locator("#done").is_visible())
+        page.locator("#done").click()
+        page.locator("#viewport").evaluate("el => el.focus()")
+        page.wait_for_function("document.querySelector('#app').classList.contains('controls-hidden')")
+        page.locator("#viewport").dispatch_event("click")
+        self.assertTrue(page.locator("#play").is_visible())
+        # Portrait restores normal permanently visible controls.
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_function("!document.querySelector('#app').classList.contains('landscape-reader')")
+        page.wait_for_timeout(3700)
+        self.assertTrue(page.locator("#play").is_visible())
+
+
 if __name__ == "__main__":
     unittest.main()
