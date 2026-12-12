@@ -15,8 +15,8 @@ from check_player_alignment import (
 )
 
 
-def amber_pixels(image):
-    return sum(r > 110 and 20 < g < 185 and r-g > 35 and g-b > 22
+def yellow_pixels(image):
+    return sum(r > 205 and g > 165 and b < 125
                for r, g, b in image.getdata())
 
 
@@ -114,8 +114,8 @@ class AlignmentTest(unittest.TestCase):
         paper = Image.open(io.BytesIO(page.screenshot(clip=clip, style="#marks {visibility:hidden}"))).convert("RGB")
         self.assertEqual(marked.getpixel((20, 16)), paper.getpixel((20, 16)),
                          "The outline changed the printed notehead")
-        self.assertGreater(amber_pixels(marked) - amber_pixels(paper), 8,
-                           "No visible amber outline surrounding the printed note")
+        self.assertGreater(yellow_pixels(marked) - yellow_pixels(paper), 8,
+                           "No visible yellow outline surrounding the printed note")
         self.assertGreater(min(paper.getpixel((20, 16))), 225, "Expected the hole of the notehead")
         row = [min(paper.getpixel((i, 16))) < 80 for i in range(41)]
         left = next((i for i in range(19, -1, -1) if row[i]), None)
@@ -149,8 +149,8 @@ class AlignmentTest(unittest.TestCase):
         after = marked.getpixel((13, 12))
         self.assertLess(max(before), 85, "Fixture must have dark ink at the note center")
         self.assertEqual(after, before, "The highlight must not tint the filled notehead")
-        self.assertGreater(amber_pixels(marked) - amber_pixels(paper), 8,
-                           "No visible amber outline around the filled notehead")
+        self.assertGreater(yellow_pixels(marked) - yellow_pixels(paper), 8,
+                           "No visible yellow outline around the filled notehead")
 
     def test_phone_landscape_auto_hides_and_restores_controls(self):
         page = self.browser.new_page(viewport={"width": 844, "height": 390},

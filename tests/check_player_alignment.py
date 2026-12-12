@@ -91,7 +91,7 @@ MEASURE = """n => {
         const r = element.getBoundingClientRect();
         return Math.max(Math.abs(r.left + r.width / 2 - x), Math.abs(r.top + r.height / 2 - y));
     }
-    const marks = Array.from(document.querySelectorAll('#marks ellipse'));
+    const marks = Array.from(document.querySelectorAll('#marks .activeMark'));
     const mark = marks.find(e => e.dataset.note === n.id || JSON.parse(e.dataset.notes || "[]").includes(n.id));
     // Repeated notes can share one target even when their timelines carry different lyrics.
     const hits = Array.from(document.querySelectorAll('#sheet .hit'));
