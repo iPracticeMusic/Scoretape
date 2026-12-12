@@ -123,6 +123,27 @@ class AlignmentTest(unittest.TestCase):
         self.assertEqual(float(page.locator("#seek").input_value()), n["time"])
 
 
+    def test_filled_note_highlight_is_visible_at_fit_page_phone_width(self):
+        page = self.player()
+        page.set_viewport_size({"width": 390, "height": 740})
+        page.locator("#fitMode").click()
+        n = self.notes[0]
+        seek(page, n["time"])
+        point = check_display(page, n, {})
+        x, y = point["x"], point["y"]
+        mark = page.locator(f'.activeMark[data-note="{n["id"]}"]')
+        box = mark.bounding_box()
+        self.assertGreaterEqual(box["width"], 11.9)
+        self.assertGreaterEqual(box["height"], 9.9)
+        clip = dict(x=round(x)-9, y=round(y)-8, width=19, height=17)
+        marked = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB")
+        paper = Image.open(io.BytesIO(page.screenshot(clip=clip, style="#marks {visibility:hidden}"))).convert("RGB")
+        before = paper.getpixel((9, 8))
+        after = marked.getpixel((9, 8))
+        self.assertLess(max(before), 85, "Fixture must have dark ink at the note center")
+        self.assertGreater(after[0]-before[0], 80, "The highlight disappeared into the notehead")
+        self.assertGreater(after[0]-after[2], 80, "The notehead needs a visible gold tint")
+
     def test_phone_landscape_auto_hides_and_restores_controls(self):
         page = self.browser.new_page(viewport={"width": 844, "height": 390},
                                      has_touch=True, is_mobile=True)
