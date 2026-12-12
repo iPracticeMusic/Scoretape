@@ -15,6 +15,11 @@ from check_player_alignment import (
 )
 
 
+def amber_pixels(image):
+    return sum(r > 110 and 20 < g < 185 and r-g > 35 and g-b > 22
+               for r, g, b in image.getdata())
+
+
 class AlignmentTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -107,8 +112,10 @@ class AlignmentTest(unittest.TestCase):
         clip = dict(x=round(x)-20, y=round(y)-16, width=41, height=33)
         marked = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB")
         paper = Image.open(io.BytesIO(page.screenshot(clip=clip, style="#marks {visibility:hidden}"))).convert("RGB")
-        r, g, b = marked.getpixel((20, 16))
-        self.assertTrue(r > 200 and g > 140 and b < 180, "Missing yellow at the printed center")
+        self.assertEqual(marked.getpixel((20, 16)), paper.getpixel((20, 16)),
+                         "The outline changed the printed notehead")
+        self.assertGreater(amber_pixels(marked) - amber_pixels(paper), 8,
+                           "No visible amber outline surrounding the printed note")
         self.assertGreater(min(paper.getpixel((20, 16))), 225, "Expected the hole of the notehead")
         row = [min(paper.getpixel((i, 16))) < 80 for i in range(41)]
         left = next((i for i in range(19, -1, -1) if row[i]), None)
@@ -135,14 +142,15 @@ class AlignmentTest(unittest.TestCase):
         box = mark.bounding_box()
         self.assertGreaterEqual(box["width"], 11.9)
         self.assertGreaterEqual(box["height"], 9.9)
-        clip = dict(x=round(x)-9, y=round(y)-8, width=19, height=17)
+        clip = dict(x=round(x)-13, y=round(y)-12, width=27, height=25)
         marked = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert("RGB")
         paper = Image.open(io.BytesIO(page.screenshot(clip=clip, style="#marks {visibility:hidden}"))).convert("RGB")
-        before = paper.getpixel((9, 8))
-        after = marked.getpixel((9, 8))
+        before = paper.getpixel((13, 12))
+        after = marked.getpixel((13, 12))
         self.assertLess(max(before), 85, "Fixture must have dark ink at the note center")
-        self.assertGreater(after[0]-before[0], 80, "The highlight disappeared into the notehead")
-        self.assertGreater(after[0]-after[2], 80, "The notehead needs a visible gold tint")
+        self.assertEqual(after, before, "The highlight must not tint the filled notehead")
+        self.assertGreater(amber_pixels(marked) - amber_pixels(paper), 8,
+                           "No visible amber outline around the filled notehead")
 
     def test_phone_landscape_auto_hides_and_restores_controls(self):
         page = self.browser.new_page(viewport={"width": 844, "height": 390},
