@@ -104,7 +104,7 @@ async function openSong(song, control) {
     const pack = await parse(await api('/' + song.id, undefined, true));
     // Let the PDF Player select its practice part. Legacy tapes start in the full arrangement.
     window.scoreTapeActive = pack.pdfPack ? pack : {...pack, pref: 'recording', partIndex: -1};
-    el('frame').src = pack.pdfPack ? 'pdf-lab.html?embedded=1&v=0.3.10-landscape' : 'player.html';
+    el('frame').src = pack.pdfPack ? 'pdf-lab.html?embedded=1&v=0.3.10-focus2' : 'player.html';
     el('shell').hidden = true;
     el('frame').hidden = false;
     notice('');
