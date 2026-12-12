@@ -522,13 +522,13 @@ function installLandscapeControls(){
  }
  function sync(){interacting=false;gesture=null;app.classList.toggle('landscape-reader',media.matches);setHidden(media.matches&&!flipped);}
  function onFlip(back){interacting=false;setHidden(false);if(back)clear();else schedule();}
- view.addEventListener('pointerdown',e=>{if(!media.matches)return;if(gesture){gesture.moved=true;return;}gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};},{passive:true});
+ view.addEventListener('pointerdown',e=>{if(!media.matches)return;if(!e.isPrimary){if(gesture)gesture.moved=true;return;}gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};},{passive:true});
  view.addEventListener('pointermove',e=>{if(gesture&&e.pointerId===gesture.id&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)gesture.moved=true;},{passive:true});
  view.addEventListener('pointercancel',()=>{if(gesture)gesture.moved=true;},{passive:true});
  // Capture the first tap, including a tap directly on a note. It must reveal
  // controls rather than pause/seek or sound the note. Once revealed, notes work normally.
  view.addEventListener('click',e=>{if(!media.matches||flipped)return;const moved=gesture?.moved;gesture=null;
-  if(moved)return;
+  if(moved){e.preventDefault();e.stopImmediatePropagation();return;}
   if(hidden){e.preventDefault();e.stopImmediatePropagation();setHidden(false);return;}
   if(!e.target.closest('.hit')){e.preventDefault();setHidden(true);}else schedule();
  },true);
