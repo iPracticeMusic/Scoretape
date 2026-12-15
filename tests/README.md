@@ -32,3 +32,7 @@ A package failure identifies a stored center more than 0.25 PDF points from the 
 For repeatable checks of previously reviewed artwork, include a `pageImageSha256` array with the SHA-256 of each reviewed PNG in display order. This also catches repackaged page images that no longer match the measured engraving.
 
 To use an already installed Chromium, set `CHROMIUM_PATH` to its executable.
+
+## Keep Part Focus consistent in every PDF player
+
+Use the current `pdf-lab.html` on `main` as the reference for new rehearsal decks. Part Focus defaults to **Fit Staff**, which uses the smaller of the height and width limits and centers the crop without changing its aspect ratio. Manual Fit Width and zoom still work; Full Page and Current Line keep their existing fit controls. The PDF player used by a hosted deck can be tested from this suite with `SCORETAPE_PLAYER=/absolute/path/to/player.html` and `python -m unittest discover -s tests -p 'test_part_focus_fit.py'`. Run the scrollbar and alignment tests too when copying player code. Keep using the original audio and score bytes; this is a renderer change only.
