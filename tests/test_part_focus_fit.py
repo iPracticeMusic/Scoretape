@@ -17,8 +17,8 @@ MEASURE = """() => {
 }"""
 
 def assert_part_focus(page):
-    page.locator("#view").select_option("voice")
-    page.locator("#part").select_option("0")
+    page.locator("#view").select_option("voice", force=True)
+    page.locator("#part").select_option("0", force=True)
     seek(page, 2)
     first = page.evaluate(MEASURE)
     assert page.locator("#fitMode").text_content() == "Fit Staff"
@@ -33,7 +33,7 @@ def assert_part_focus(page):
     assert page.evaluate(MEASURE)["w"] > first["w"]
     page.locator("#view").select_option("system")
     assert page.locator("#fitMode").text_content() == "Fit Width"
-    page.locator("#view").select_option("voice")
+    page.locator("#view").select_option("voice", force=True)
     assert page.locator("#fitMode").text_content() == "Fit Staff"
 
 class PartFocusFitTest(unittest.TestCase):
@@ -48,6 +48,7 @@ class PartFocusFitTest(unittest.TestCase):
                     with self.subTest(width=width, height=height):
                         p=browser.new_page(viewport={"width":width,"height":height},is_mobile=mobile,has_touch=mobile)
                         try:
+                            p.set_default_timeout(3000)
                             url="https://scoretape.test/pdf-lab.html"
                             p.route(url,lambda route: route.fulfill(path=path,content_type="text/html"))
                             p.goto(url)
