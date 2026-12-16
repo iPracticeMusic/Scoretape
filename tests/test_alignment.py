@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from alignment_fixture import write_fixture
 from check_player_alignment import (
@@ -123,40 +123,44 @@ class AlignmentTest(unittest.TestCase):
         self.assertEqual(float(page.locator("#seek").input_value()), n["time"])
 
 
-    def test_phone_landscape_auto_hides_and_restores_controls(self):
-        page = self.browser.new_page(viewport={"width": 844, "height": 390},
-                                     has_touch=True, is_mobile=True)
-        self.addCleanup(page.close)
+    def test_playback_auto_hide_and_restore_on_desktop_and_phones(self):
         from check_player_alignment import PLAYER
         url = "https://scoretape.test/pdf-lab.html"
-        page.route(url, lambda route: route.fulfill(path=PLAYER, content_type="text/html"))
-        page.goto(url)
-        page.locator("#load").set_input_files(self.path)
-        page.wait_for_function("document.querySelector('#app').classList.contains('controls-hidden')")
-        self.assertFalse(page.locator("#play").is_visible())
-        height = page.locator("#viewport").bounding_box()["height"]
-        self.assertGreaterEqual(height, 385)
-        # First tap on a note reveals controls without changing time or auditioning.
-        old = page.locator("#seek").input_value()
-        page.locator(".hit").first.dispatch_event("click")
-        page.wait_for_function("!document.querySelector('#app').classList.contains('controls-hidden')")
-        self.assertTrue(page.locator("#play").is_visible())
-        self.assertEqual(page.locator("#seek").input_value(), old)
-        self.assertAlmostEqual(page.locator("#viewport").bounding_box()["height"], height, delta=1)
-        # Settings are never auto-hidden; returning starts the inactivity timer again.
-        page.locator("#settings").click()
-        page.wait_for_timeout(3700)
-        self.assertTrue(page.locator("#done").is_visible())
-        page.locator("#done").click()
-        page.locator("#viewport").evaluate("el => el.focus()")
-        page.wait_for_function("document.querySelector('#app').classList.contains('controls-hidden')")
-        page.locator("#viewport").dispatch_event("click")
-        self.assertTrue(page.locator("#play").is_visible())
-        # Portrait restores normal permanently visible controls.
-        page.set_viewport_size({"width": 390, "height": 844})
-        page.wait_for_function("!document.querySelector('#app').classList.contains('landscape-reader')")
-        page.wait_for_timeout(3700)
-        self.assertTrue(page.locator("#play").is_visible())
+        for width, height, touch in ((1440, 900, False), (390, 844, True), (844, 390, True)):
+            with self.subTest(width=width, height=height):
+                page = self.browser.new_page(viewport={"width": width, "height": height},
+                                             has_touch=touch, is_mobile=touch)
+                self.addCleanup(page.close)
+                page.route(url, lambda route: route.fulfill(path=PLAYER, content_type="text/html"))
+                page.goto(url)
+                page.locator("#load").set_input_files(self.path)
+                play = page.locator("#play")
+                reveal = page.locator("#phoneReveal")
+                seek_pos = page.locator("#seek").input_value
+                expect(play).to_be_visible()
+                expect(reveal).to_be_hidden()
+                play.click()
+                expect(reveal).to_be_visible(timeout=4000)
+                expect(play).to_be_hidden()
+                before = float(seek_pos())
+                if touch:
+                    reveal.tap()
+                else:
+                    page.keyboard.press("Escape")
+                expect(play).to_contain_text("Pause")
+                self.assertLess(abs(float(seek_pos()) - before), 1)
+                play.click()
+                expect(reveal).to_be_hidden()
+                page.locator("#settings").click()
+                expect(page.locator("#autoHideControls")).to_be_checked()
+                page.locator("#autoHideControls").uncheck()
+                page.locator("#done").click()
+                page.locator("#stop").click()
+                play.click()
+                page.wait_for_function("Number(document.querySelector('#seek').value) > 3.1")
+                expect(play).to_contain_text("Pause")
+                expect(reveal).to_be_hidden()
+                page.close()
 
 
 if __name__ == "__main__":
